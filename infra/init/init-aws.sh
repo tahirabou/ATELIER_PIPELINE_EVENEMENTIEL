@@ -23,11 +23,23 @@ echo "==> Bucket S3 ${BUCKET_NAME}"
 aws s3api head-bucket --bucket "$BUCKET_NAME" 2>/dev/null \
   || aws s3api create-bucket --bucket "$BUCKET_NAME" >/dev/null
 
-# TODO(infra): créer la DLQ, récupérer son ARN, puis créer la queue principale et lui
-#   appliquer une RedrivePolicy {deadLetterTargetArn, maxReceiveCount: 3}.
-#   create-queue n'est idempotent qu'avec des attributs identiques : appliquez les
-#   attributs avec set-queue-attributes.
-#   Doc : https://docs.aws.amazon.com/cli/latest/reference/sqs/set-queue-attributes.html
+# Récupère la queue existante ou la crée
+queue_url() {
+  aws sqs get-queue-url --queue-name "$1" --query QueueUrl --output text 2>/dev/null \
+    || aws sqs create-queue --queue-name "$1" --query QueueUrl --output text
+}
+
+echo "==> Queues SQS ${DLQ_NAME} et ${QUEUE_NAME}"
+DLQ_URL=$(queue_url "$DLQ_NAME")
+DLQ_ARN=$(aws sqs get-queue-attributes --queue-url "$DLQ_URL" \
+  --attribute-names QueueArn --query Attributes.QueueArn --output text)
+QUEUE_URL=$(queue_url "$QUEUE_NAME")
+
+# Redirection vers la DLQ après 3 réceptions sans suppression
+cat > /tmp/redrive.json <<EOF
+{"RedrivePolicy": "{\"deadLetterTargetArn\":\"${DLQ_ARN}\",\"maxReceiveCount\":\"3\"}"}
+EOF
+aws sqs set-queue-attributes --queue-url "$QUEUE_URL" --attributes file:///tmp/redrive.json
 
 # TODO(infra): créer la table DynamoDB (clé de partition job_id de type S,
 #   PAY_PER_REQUEST) si describe-table échoue, puis attendre qu'elle soit active.
