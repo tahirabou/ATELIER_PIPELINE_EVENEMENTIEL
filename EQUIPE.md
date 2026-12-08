@@ -7,7 +7,7 @@
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
 | @tahirabou | API | Tahir Aboukhassib |
-| @LOGIN_WORKER | Worker | <nom prénom> |
+| @SaraRifi17 | Worker | Sara Rifi |
 | @Amineem151 | Plateforme | MZOUGHI Mohamed Amine |
 | @teebager | CI & Ops | Malik Ouared |
 
