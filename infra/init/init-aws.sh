@@ -41,7 +41,14 @@ cat > /tmp/redrive.json <<EOF
 EOF
 aws sqs set-queue-attributes --queue-url "$QUEUE_URL" --attributes file:///tmp/redrive.json
 
-# TODO(infra): créer la table DynamoDB (clé de partition job_id de type S,
-#   PAY_PER_REQUEST) si describe-table échoue, puis attendre qu'elle soit active.
+echo "==> Table DynamoDB ${TABLE_NAME}"
+if ! aws dynamodb describe-table --table-name "$TABLE_NAME" >/dev/null 2>&1; then
+  aws dynamodb create-table --table-name "$TABLE_NAME" \
+    --attribute-definitions AttributeName=job_id,AttributeType=S \
+    --key-schema AttributeName=job_id,KeyType=HASH \
+    --billing-mode PAY_PER_REQUEST >/dev/null
+fi
+
+aws dynamodb wait table-exists --table-name "$TABLE_NAME"
 
 echo "==> Init terminée"
