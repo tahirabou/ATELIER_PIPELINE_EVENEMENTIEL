@@ -9,7 +9,7 @@
 | @tahirabou | API | Tahir Aboukhassib |
 | @LOGIN_WORKER | Worker | <nom prénom> |
 | @Amineem151 | Plateforme | MZOUGHI Mohamed Amine |
-| @LOGIN_OPS | CI & Ops | <nom prénom> |
+| @teebager | CI & Ops | Malik Ouared |
 
 <!--
 Règles :

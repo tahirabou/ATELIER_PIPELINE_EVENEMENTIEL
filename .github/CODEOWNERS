@@ -1,6 +1,6 @@
 # Propriétaires de code : chaque dossier appartient à un rôle.
 # Séquence 0 : chacun remplace SON placeholder par son login GitHub (dans sa propre PR).
-# Équipe de 3 : la même personne remplace @Amineem151 et @LOGIN_OPS.
+# Équipe de 3 : la même personne remplace @Amineem151 et @teebager.
 
 # Rôle 1 — API
 /api/                    @tahirabou
@@ -14,10 +14,10 @@
 /stack.yml               @Amineem151
 
 # Rôle 4 — CI & Ops
-/.github/workflows/      @LOGIN_OPS
-/observability/          @LOGIN_OPS
+/.github/workflows/      @teebager
+/observability/          @teebager
 
 # Fichiers communs : toute l'équipe
-/docs/                   @tahirabou @LOGIN_WORKER @Amineem151 @LOGIN_OPS
-/tests/                  @tahirabou @LOGIN_WORKER @Amineem151 @LOGIN_OPS
-/RENDU.md                @tahirabou @LOGIN_WORKER @Amineem151 @LOGIN_OPS
+/docs/                   @tahirabou @LOGIN_WORKER @Amineem151 @teebager
+/tests/                  @tahirabou @LOGIN_WORKER @Amineem151 @teebager
+/RENDU.md                @tahirabou @LOGIN_WORKER @Amineem151 @teebager
