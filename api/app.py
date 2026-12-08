@@ -73,9 +73,13 @@ def count_request(response):
 
 @app.get("/healthz")
 def healthz():
-    # TODO(api): vérifier que Floci est joignable (ex. head_bucket sur le bucket) ;
-    #   200 {"status": "ok", "version": APP_VERSION} sinon 503 {"status": "error"}.
-    return jsonify(status="à implémenter", version=APP_VERSION), 501
+    """Prêt seulement si Floci répond ET que le bucket existe (sinon l'init a échoué)."""
+    try:
+        aws("s3").head_bucket(Bucket=BUCKET_NAME)
+    except (BotoCoreError, ClientError) as exc:
+        app.logger.warning("healthz : Floci injoignable ou bucket absent (%s)", exc)
+        return jsonify(status="error", version=APP_VERSION), 503
+    return jsonify(status="ok", version=APP_VERSION), 200
 
 
 @app.post("/upload")
@@ -112,9 +116,14 @@ def upload():
 
 @app.get("/status/<job_id>")
 def status(job_id):
-    # TODO(api): lire l'item `job_id` dans DynamoDB (get_item) ;
-    #   404 {"error": ...} s'il n'existe pas, sinon 200 avec l'item (passé dans to_json).
-    return jsonify(error="à implémenter"), 501
+    try:
+        item = aws("dynamodb", "resource").Table(TABLE_NAME).get_item(Key={"job_id": job_id}).get("Item")
+    except (BotoCoreError, ClientError) as exc:
+        app.logger.error("lecture du job %s impossible : %s", job_id, exc)
+        return jsonify(error="stockage indisponible, réessayez dans quelques instants"), 503
+    if item is None:
+        return jsonify(error=f"job {job_id} inconnu"), 404
+    return jsonify(to_json(item)), 200
 
 
 @app.get("/metrics")
