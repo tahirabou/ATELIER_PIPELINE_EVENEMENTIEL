@@ -10,6 +10,11 @@ RUN /opt/venv/bin/pip install --no-cache-dir -r /tmp/requirements.txt
 
 # --- Stage 2 : image finale minimale ------------------------------------------
 FROM python:3.12.16-slim-trixie
+# Correctifs de sécurité Debian publiés après la construction de l'image de base (Trivy : OpenSSL, zstd).
+# Placé avant ARG APP_VERSION pour que ce layer reste en cache d'une version à l'autre.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
 ARG APP_VERSION=1.0.0
 ENV APP_VERSION=$APP_VERSION \
     PATH="/opt/venv/bin:$PATH" \
