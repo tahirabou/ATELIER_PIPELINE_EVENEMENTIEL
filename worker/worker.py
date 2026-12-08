@@ -24,8 +24,11 @@ SECRETS_DIR = os.environ.get("SECRETS_DIR", "/run/secrets")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s worker %(levelname)s %(message)s")
 log = logging.getLogger("worker")
 
-# TODO(worker): déclarer les métriques du contrat : Counters `jobs_processed_total`
-#   et `jobs_failed_total`, Histogram `job_processing_seconds`.
+# Noms : voir docs/CONTRAT.md (Prometheus et Grafana s'appuient dessus).
+# prometheus_client ajoute lui-même le suffixe `_total` aux Counters.
+JOBS_PROCESSED = Counter("jobs_processed", "Jobs traités avec succès (item DONE)")
+JOBS_FAILED = Counter("jobs_failed", "Messages en échec (item FAILED ou message retenté)")
+PROCESSING_SECONDS = Histogram("job_processing_seconds", "Durée de traitement d'un message (secondes)")
 
 
 class PermanentError(Exception):
