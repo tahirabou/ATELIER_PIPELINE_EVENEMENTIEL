@@ -19,7 +19,9 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 
-# TODO(infra): créer le bucket S3 s'il n'existe pas (head-bucket || create-bucket).
+echo "==> Bucket S3 ${BUCKET_NAME}"
+aws s3api head-bucket --bucket "$BUCKET_NAME" 2>/dev/null \
+  || aws s3api create-bucket --bucket "$BUCKET_NAME" >/dev/null
 
 # TODO(infra): créer la DLQ, récupérer son ARN, puis créer la queue principale et lui
 #   appliquer une RedrivePolicy {deadLetterTargetArn, maxReceiveCount: 3}.
