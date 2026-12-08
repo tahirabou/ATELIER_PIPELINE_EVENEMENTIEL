@@ -3,7 +3,7 @@
 # Équipe de 3 : la même personne remplace @Amineem151 et @LOGIN_OPS.
 
 # Rôle 1 — API
-/api/                    @LOGIN_API
+/api/                    @tahirabou
 
 # Rôle 2 — Worker
 /worker/                 @LOGIN_WORKER
@@ -18,6 +18,6 @@
 /observability/          @LOGIN_OPS
 
 # Fichiers communs : toute l'équipe
-/docs/                   @LOGIN_API @LOGIN_WORKER @Amineem151 @LOGIN_OPS
-/tests/                  @LOGIN_API @LOGIN_WORKER @Amineem151 @LOGIN_OPS
-/RENDU.md                @LOGIN_API @LOGIN_WORKER @Amineem151 @LOGIN_OPS
+/docs/                   @tahirabou @LOGIN_WORKER @Amineem151 @LOGIN_OPS
+/tests/                  @tahirabou @LOGIN_WORKER @Amineem151 @LOGIN_OPS
+/RENDU.md                @tahirabou @LOGIN_WORKER @Amineem151 @LOGIN_OPS
