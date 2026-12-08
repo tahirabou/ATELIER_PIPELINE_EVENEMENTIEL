@@ -36,11 +36,14 @@ ne créent **jamais** de ressource : si elles manquent, c'est l'init qu'il faut 
 
 | Champ | Type | Remarque |
 |---|---|---|
-| `job_id` | string | UUID v4 (36 caractères) généré par l'API |
-| `bucket` | string | bucket où lire le fichier |
-| `key` | string | clé S3 du fichier, `<job_id>/<filename>` |
-| `filename` | string | nom du fichier déposé (après nettoyage) |
-| `submitted_at` | string | date de dépôt, ISO 8601 en UTC |
+| `job_id` | string | **obligatoire** · UUID v4 (36 caractères) généré par l'API |
+| `bucket` | string | **obligatoire** · bucket où lire le fichier |
+| `key` | string | **obligatoire** · clé S3 du fichier, `<job_id>/<filename>` |
+| `filename` | string | facultatif · nom du fichier déposé (après nettoyage) |
+| `submitted_at` | string | facultatif · date de dépôt, ISO 8601 en UTC |
+
+Le worker ne s'appuie que sur les champs **obligatoires** : `filename` et `submitted_at` sont envoyés
+par l'API pour information, mais un message sans eux reste valide (c'est le cas dans les tests du worker).
 
 ## Item DynamoDB (`results`)
 
@@ -48,14 +51,14 @@ ne créent **jamais** de ressource : si elles manquent, c'est l'init qu'il faut 
 |---|---|---|---|
 | `job_id` | S | API | clé de partition |
 | `status` | S | API puis worker | valeurs possibles : `PENDING` (API), `DONE` ou `FAILED` (worker) |
-| `filename` | S | API puis worker | nom du fichier déposé |
-| `submitted_at` | S | API puis worker | ISO 8601 UTC ; le worker le recopie depuis le message |
+| `filename` | S | API puis worker | nom du fichier déposé ; le worker le déduit de `key` (dernier segment après `/`) |
+| `submitted_at` | S | API puis worker | ISO 8601 UTC ; le worker le recopie depuis le message s'il est présent |
 | `processed_at` | S | worker | ISO 8601 UTC, fin du traitement (`DONE` ou `FAILED`) |
 | `lines` | N | worker | `DONE` uniquement : nombre de lignes |
 | `words` | N | worker | `DONE` uniquement : nombre de mots |
 | `bytes` | N | worker | `DONE` uniquement : taille en octets |
 | `sha256` | S | worker | `DONE` uniquement : empreinte hexadécimale (64 caractères) |
-| `error` | S | worker | `FAILED` uniquement : raison lisible (ex. `fichier absent de S3`) |
+| `error` | S | worker | `FAILED` uniquement : raison lisible, contient `introuvable` si le fichier manque (ex. `fichier introuvable dans S3 : <key>`) |
 
 Le worker réécrit l'item **complet** (`put_item`) : il ne fait pas de mise à jour partielle.
 
@@ -76,7 +79,7 @@ Ainsi, quand le worker reçoit le message, le fichier et l'item existent déjà.
 | Cas | Décision |
 |---|---|
 | Succès | item `DONE` (+ `lines`, `words`, `bytes`, `sha256`, `processed_at`), `delete_message`, `jobs_processed_total` +1 |
-| Fichier S3 absent | item `FAILED` avec `error`, `delete_message` (inutile de réessayer), `jobs_failed_total` +1 |
+| Fichier S3 absent | item `FAILED` avec `error` (contient `introuvable`), `delete_message` (inutile de réessayer), `jobs_failed_total` +1 |
 | Message illisible | **pas** de `delete_message` : `change_message_visibility(VisibilityTimeout=0)`, `jobs_failed_total` +1 ; après 3 réceptions SQS le déplace dans `jobs-dlq` |
 
 Dans tous les cas, le worker **ne s'arrête jamais** à cause d'un message.
