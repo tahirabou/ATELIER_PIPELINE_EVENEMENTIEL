@@ -69,20 +69,40 @@ def aws(service, kind="client"):
 
 def compute_stats(data):
     """Calcule les statistiques du contrat pour le contenu `data` (bytes)."""
-    # TODO(worker): renvoyer {"lines", "words", "bytes", "sha256"} :
-    #   lines = nombre de lignes (str.splitlines), words = nombre de mots (str.split),
-    #   bytes = taille en octets, sha256 = empreinte hexadécimale (hashlib).
-    #   Décoder en UTF-8 avec errors="replace" pour ne jamais planter sur un binaire.
-    return {}
+    text = data.decode("utf-8", errors="replace")
+    return {
+        "lines": len(text.splitlines()),
+        "words": len(text.split()),
+        "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+
+def now_iso():
+    """Date et heure UTC au format ISO 8601 (contrat : processed_at)."""
+    return datetime.now(UTC).isoformat()
 
 
 def process(body, s3, table):
     """Traite un message SQS. Lève PermanentError si le job ne pourra jamais réussir."""
-    # TODO(worker): décoder le JSON du message (contrat), lire l'objet S3 (bucket, key),
-    #   calculer compute_stats et écrire l'item complet status=DONE (+ filename, processed_at).
-    #   Fichier absent (NoSuchKey) => lever PermanentError. JSON invalide => laisser l'exception
-    #   remonter : le message sera retenté puis partira en DLQ (maxReceiveCount=3).
-    raise NotImplementedError("TODO(worker): process()")
+    job = json.loads(body)
+    try:
+        data = s3.get_object(Bucket=job["bucket"], Key=job["key"])["Body"].read()
+    except s3.exceptions.NoSuchKey as exc:
+        raise PermanentError(f"fichier introuvable dans S3 : {job['key']}") from exc
+
+    item = {
+        "job_id": job["job_id"],
+        "status": "DONE",
+        "filename": job["key"].rsplit("/", 1)[-1],
+        "processed_at": now_iso(),
+        **compute_stats(data),
+    }
+
+    if "submitted_at" in job:
+        item["submitted_at"] = job["submitted_at"]
+
+    table.put_item(Item=item)
+    log.info("job %s DONE (%d octets)", job["job_id"], item["bytes"])
 
 
 def handle(message, sqs, queue_url, s3, table):
