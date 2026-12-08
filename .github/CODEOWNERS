@@ -6,7 +6,7 @@
 /api/                    @tahirabou
 
 # Rôle 2 — Worker
-/worker/                 @LOGIN_WORKER
+/worker/                 @SaraRifi17
 
 # Rôle 3 — Plateforme
 /infra/                  @Amineem151
@@ -18,6 +18,6 @@
 /observability/          @teebager
 
 # Fichiers communs : toute l'équipe
-/docs/                   @tahirabou @LOGIN_WORKER @Amineem151 @teebager
-/tests/                  @tahirabou @LOGIN_WORKER @Amineem151 @teebager
-/RENDU.md                @tahirabou @LOGIN_WORKER @Amineem151 @teebager
+/docs/                   @tahirabou @SaraRifi17 @Amineem151 @teebager
+/tests/                  @tahirabou @SaraRifi17 @Amineem151 @teebager
+/RENDU.md                @tahirabou @SaraRifi17 @Amineem151 @teebager
