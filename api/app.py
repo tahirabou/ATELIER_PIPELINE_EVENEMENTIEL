@@ -88,9 +88,14 @@ def upload():
     key = f"{job_id}/{filename}"
     now = datetime.now(UTC).isoformat()
 
-    # TODO(api): en respectant docs/CONTRAT.md, dans CET ORDRE :
-    #   1. déposer `data` dans S3 (put_object) sous la clé `key` ;
-    #   2. écrire l'item {job_id, status: "PENDING", filename, submitted_at} dans DynamoDB ;
+    # 1. le fichier d'abord : le worker doit pouvoir le lire dès qu'il reçoit le message
+    aws("s3").put_object(Bucket=BUCKET_NAME, Key=key, Body=data)
+    # 2. le job existe (PENDING) avant d'être annoncé dans la queue
+    aws("dynamodb", "resource").Table(TABLE_NAME).put_item(
+        Item={"job_id": job_id, "status": "PENDING", "filename": filename, "submitted_at": now}
+    )
+
+    # TODO(api): suite du contrat :
     #   3. publier le message JSON du contrat dans la queue SQS (get_queue_url puis send_message) ;
     #   4. incrémenter UPLOADS, observer len(data) dans UPLOAD_BYTES ;
     #   5. répondre 202 {"job_id": ...}.
