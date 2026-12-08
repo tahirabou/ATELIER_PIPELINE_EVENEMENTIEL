@@ -1,12 +1,12 @@
 # 👥 Équipe
 
-**Nom de l'équipe** : <nom de l'équipe>
+**Nom de l'équipe** : Tahir Aboukhassib · Mohamed Amine Mzoughi · Sara Rifi · Malik Ouared
 
-**Dépôt** : https://github.com/<owner>/<repo>
+**Dépôt** : https://github.com/tahirabou/ATELIER_PIPELINE_EVENEMENTIEL
 
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
-| @LOGIN_API | API | <nom prénom> |
+| @tahirabou | API | Tahir Aboukhassib |
 | @LOGIN_WORKER | Worker | <nom prénom> |
 | @Amineem151 | Plateforme | MZOUGHI Mohamed Amine |
 | @LOGIN_OPS | CI & Ops | <nom prénom> |
