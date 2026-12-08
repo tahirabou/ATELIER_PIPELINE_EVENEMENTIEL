@@ -1,6 +1,6 @@
 # 👥 Équipe
 
-**Nom de l'équipe** : <nom de l'équipe>
+**Nom de l'équipe** : Tahir Aboukhassib · Mohamed Amine Mzoughi · Sara Rifi · Malik Ouared
 
 **Dépôt** : https://github.com/tahirabou/ATELIER_PIPELINE_EVENEMENTIEL
 
