@@ -62,8 +62,12 @@ def to_json(item):
     return {k: int(v) if isinstance(v, Decimal) else v for k, v in item.items()}
 
 
-# TODO(api): compter chaque requête dans HTTP_REQUESTS avec un hook `@app.after_request`
-#   (route = request.url_rule.rule, ou "unknown" ; code = str(response.status_code)).
+@app.after_request
+def count_request(response):
+    """Compte chaque requête par modèle de route (pas l'URL brute : un job_id = une série)."""
+    route = request.url_rule.rule if request.url_rule else "unknown"
+    HTTP_REQUESTS.labels(route=route, code=str(response.status_code)).inc()
+    return response
 
 
 @app.get("/healthz")
